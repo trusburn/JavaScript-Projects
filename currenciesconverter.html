@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Page Styling */
+body {
+    background: #f3f3f3;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Container */
+.from {
+    background: white;
+    width: 350px;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+    margin-top: 20px;
+    text-align: center;
+}
+
+.from p {
+    font-weight: bold;
+    margin: 10px 0;
+    color: #444;
+}
+
+/* Input Amount */
+#amount {
+    width: 350px;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    outline: none;
+    font-size: 1rem;
+    transition: 0.2s ease;
+}
+
+#amount:focus {
+    border-color: #4a90e2;
+}
+
+/* Select Dropdowns */
+select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    outline: none;
+    font-size: 1rem;
+    transition: 0.2s ease;
+}
+
+select:focus {
+    border-color: #4a90e2;
+}
+
+/* Convert Button */
+#convert {
+    width: 350px;
+    margin-top: 20px;
+    padding: 14px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    transition: 0.3s ease;
+}
+
+.enabled {
+    background: #4caf50;
+    color: white;
+    cursor: pointer;
+}
+
+.enabled:hover {
+    background: #45a049;
+}
+
+.disabled {
+    background: #aaa;
+    color: #eee;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Result text */
+#result {
+    margin-top: 20px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #222;
+}
+
+/* Error Message */
+.errormessage {
+    margin-top: 10px;
+    color: red;
+    font-weight: bold;
+}
+
+        .disabled {
+            cursor: not-allowed;
+            pointer-events: none; /* stops clicking */
+        }
+        .enabled {
+            cursor: pointer; /* clickable hand cursor */
+        }
+    </style>
+</head>
+<body>
+    <input type="number" value="0" id="amount">
+
+    <div class="from">
+        <p>Convert FROM</p>
+        <select id="from">
+
+
+        </select>
+
+        <p>Convert TO</p>
+        <select id="to">
+
+        </select>
+    </div>
+<button id="convert" class="disabled">Convert</button>
+
+    <p>Total Convert is</p>
+    <p id="result"></p>
+
+    <div class="errormessage">
+
+    </div>
+    <script>
+        async function loadconvert() {
+    const errormessage = document.querySelector(".errormessage");
+    try {
+        const res = await fetch("https://open.er-api.com/v6/latest/USD");
+        const data = await res.json();
+
+        const currencies = Object.keys(data.rates);
+
+        const convertfrom = document.getElementById("from");
+        const convertto = document.getElementById("to");
+
+        currencies.forEach(currency => {
+            const option1 = document.createElement("option");
+            option1.value = currency;
+            option1.textContent = currency;
+            convertfrom.appendChild(option1);
+
+            const option2 = document.createElement("option");
+            option2.value = currency;
+            option2.textContent = currency;
+            convertto.appendChild(option2);
+        });
+
+        // Default selections
+        convertfrom.value = "USD";
+        convertto.value = "NGN";
+
+    } catch (error) {
+        errormessage.textContent = error;
+    }
+}
+
+loadconvert();
+const convertBtn = document.getElementById("convert");
+
+document.getElementById("convert").addEventListener('click', async () => {
+    const errormessage = document.querySelector(".errormessage");
+    errormessage.textContent = ""; // clear old messages
+
+    // Get values from the DOM
+    const amount = parseFloat(document.getElementById("amount").value);
+    const convertfrom = document.getElementById("from").value;
+    const convertto = document.getElementById("to").value;
+
+
+    if (isNaN(amount) || amount <= 0) {
+        errormessage.textContent = "Please enter a valid amount";
+        return;
+    }
+convertBtn.classList.remove("enabled");
+            convertBtn.classList.add("disabled");
+    try {
+
+        const res = await fetch(`https://open.er-api.com/v6/latest/${convertfrom}`);
+        const data = await res.json();
+
+
+        const rate = data.rates[convertto];
+        const result = amount * rate;
+
+        document.getElementById("result").textContent =
+            `${amount} ${convertfrom} = ${result.toFixed(2)} ${convertto}`;
+    } catch (error) {
+        errormessage.textContent = "Error fetching conversion rate";
+    }finally {
+   convertBtn.classList.remove("disabled");
+                convertBtn.classList.add("enabled");
+}
+
+});
+
+    </script>
+</body>
+</html>

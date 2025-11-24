@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background: #0d1117;
+    color: #fff;
+    text-align: center;
+    padding: 20px;
+}
+
+h2 {
+    font-size: 28px;
+    margin-bottom: 20px;
+    color: #58a6ff;
+}
+
+input {
+    width: 80%;
+    max-width: 300px;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    outline: none;
+    background: #161b22;
+    color: white;
+    font-size: 16px;
+    border: 1px solid #30363d;
+}
+
+button {
+    padding: 10px 20px;
+    background: #238636;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #2ea043;
+}
+
+#posters {
+    width: 200px;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-top: 10px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    border: 2px solid #30363d;
+}
+
+.result, .erromesaage {
+    margin-top: 20px;
+    padding: 15px;
+    width: 90%;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+    background: #161b22;
+    border-radius: 10px;
+    border: 1px solid #30363d;
+    text-align: left;
+}
+
+.result p {
+    margin: 6px 0;
+    font-size: 15px;
+}
+
+.erromesaage p {
+    color: #ff6b6b;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+    </style>
+</head>
+<body>
+    <h2>Movie Theater</h2>
+
+    <input type="text" id="movieName" placeholder="Search movie"><br><br>
+    <button id="search">Search</button><br><br>
+    <img src="posterdisplay" id="posters" alt="Movie">
+    <div class="result"></div>
+    <div class="erromesaage"></div>
+
+   <div>
+  <style>
+    .loader {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #3498db;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+      display: none;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+
+  <div class="loader" id="loadershow"></div>
+</div>
+    <script src="script.js">
+ const movieName = document.getElementById("movieName")
+const search = document.getElementById("search");
+const result = document.querySelector(".result");
+const erromesaage = document.querySelector(".erromesaage");
+
+search.addEventListener('click', async (event) =>{
+    const movieNames = movieName.value;
+    event.preventDefault()
+
+    if(movieNames){
+        document.getElementById("loadershow").style.display = 'block'
+        try{
+            const searchconnect = await movename(movieNames)
+            movieinfo(searchconnect)
+        }catch(error){
+            errorr(error);
+        }finally{
+        document.getElementById("loadershow").style.display = 'none'
+        }
+    }else{
+        errorr("Please Enter a valid input")
+    }
+})
+
+async function movename(movieNames) {
+    const apiurl = `https://www.omdbapi.com/?t=${encodeURIComponent(movieNames)}&apikey=thewdb`;
+    const res = await fetch(apiurl);
+    const data = await res.json(); 
+
+    if (data.Response === "False") { 
+    document.getElementById("posters").src = ""
+        throw "Movie Not Found";     
+    }
+
+    return data; // ✅ return the movie data
+}
+
+
+function movieinfo(data){
+    
+    const {Title, Year, Plot, Poster, Runtime, Country, Language, Released, Genre} = data
+    result.textContent = "";
+
+    const titledisplay = document.createElement("p")
+    const yeardisplay = document.createElement("p")
+    const plotdisplay = document.createElement("p")
+
+    const runtimedisplay = document.createElement("p")
+    const countrydisplay = document.createElement("p")
+    const languagedisplay = document.createElement("p")
+    const releaseddisplay = document.createElement("p")
+    const genredisplay = document.createElement("p")
+
+    
+    titledisplay.textContent = Title;
+    yeardisplay.textContent = Year;
+    plotdisplay.textContent = Plot;
+
+    runtimedisplay.textContent = Runtime;
+    countrydisplay.textContent = Country;
+    languagedisplay.textContent = Language;
+    releaseddisplay.textContent = Released;
+    genredisplay.textContent = Genre;
+
+
+    result.appendChild(titledisplay)
+    result.appendChild(yeardisplay)
+    result.appendChild(plotdisplay)
+
+    result.appendChild(runtimedisplay)
+    result.appendChild(countrydisplay)
+    result.appendChild(languagedisplay)
+    result.appendChild(releaseddisplay)
+    result.appendChild(genredisplay)
+
+
+    document.getElementById("posters").src = Poster
+
+
+}
+
+function errorr(message){
+    const eroortext = document.createElement("p");
+    eroortext.textContent = message;
+    erromesaage.textContent = "";
+    result.textContent = "";
+    document.getElementById("posters").src = "";
+
+    erromesaage.appendChild(eroortext)
+}
+    </script>
+</body>
+</html>

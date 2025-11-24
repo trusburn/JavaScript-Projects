@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        /* ===== GENERAL PAGE STYLING ===== */
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f4f7;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* ===== TITLE ===== */
+h2 {
+    font-size: 2rem;
+    color: #222;
+    margin-bottom: 5px;
+}
+
+p {
+    color: #444;
+}
+
+/* ===== INPUT SECTION ===== */
+#task {
+    padding: 12px;
+    width: 260px;
+    border: 2px solid #0088ff;
+    outline: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    margin-top: 15px;
+    transition: 0.3s;
+}
+
+#task:focus {
+    border-color: #005dc8;
+    background: #eaf2ff;
+}
+
+/* ===== BUTTONS ===== */
+button {
+    padding: 10px 20px;
+    border: none;
+    background: #0088ff;
+    color: white;
+    margin-top: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 1rem;
+}
+
+button:hover {
+    background: #006fd1;
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+/* ===== ERROR / ALERTS ===== */
+.red {
+    color: red;
+    font-size: 0.9rem;
+}
+
+/* ===== TASK LIST SECTION ===== */
+.lists {
+    margin-top: 20px;
+    background: white;
+    width: 350px;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+
+.lists li {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 1rem;
+    transition: 0.3s;
+}
+
+.lists li:hover {
+    background: #eef3ff;
+}
+
+/* Checkbox */
+.lists input[type="checkbox"] {
+    transform: scale(1.2);
+    margin-right: 12px;
+}
+
+/* ✔️ Completed Tasks */
+.done {
+    text-decoration: line-through;
+    color: green;
+}
+
+/* Delete button */
+.lists button {
+    background: red;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+}
+
+.lists button:hover {
+    background: darkred;
+}
+
+/* No tasks message */
+#notasks {
+    color: #555;
+    font-size: 1rem;
+    margin-top: 15px;
+}
+
+        .red{
+            color: red;
+            margin: auto;
+
+        }
+        .done{
+            color: green;
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+<body>
+    <h2>To Do List</h2>
+    <p>Place your tasks here</p>
+    <input type="text" id="task" placeholder="Enter task">
+    <button id="add">Add</button>
+    <button onclick="remove()" >Remove</button>
+        <!-- <button onclick="get()" >Get</button> -->
+
+
+
+    <div class="lists">
+      <ol>My lists</ol>
+
+    </div>
+
+    <p style="display: none;" id="notasks">You do not have any tasks yet</p>
+
+
+    <script>
+        
+
+const task = document.getElementById("task");
+const add = document.getElementById("add");
+const lists = document.querySelector(".lists")
+const notasks = document.getElementById("notasks")
+
+window.onload = loadtask;
+
+if(localStorage.getItem("alltasks") === null){
+     notasks.style.display = 'block'
+}
+add.addEventListener('click', () =>{
+    const taskvalue = task.value.trim();
+
+    if(taskvalue){
+        let alltasks = JSON.parse(localStorage.getItem("alltasks")) || [];
+
+        alltasks.push({text: taskvalue, complete: false});
+
+       localStorage.setItem("alltasks", JSON.stringify(alltasks))
+       loadtask()
+
+        task.value = "";
+    
+    }else if(taskvalue === ""){
+        const message = document.createElement("p")
+        message.textContent = "Please write down your tasks"
+        message.classList.add("red")
+        lists.appendChild(message)
+    }
+})
+
+
+function loadtask(){
+    const alltasks = JSON.parse(localStorage.getItem("alltasks")) || []
+    lists.innerHTML = "";
+
+    if (alltasks.length === 0) {
+        notasks.style.display = 'block';
+    } else {
+        notasks.style.display = 'none';
+    }
+
+    alltasks.forEach((task, index) =>{
+        const li = document.createElement("li");
+       const checkbox = document.createElement("input");
+       checkbox.type = "checkbox"
+       checkbox.checked = task.complete;
+
+       checkbox.addEventListener('change', () =>{
+        task.complete = checkbox.checked;
+        localStorage.setItem("alltasks", JSON.stringify(alltasks))
+        loadtask()
+       })
+
+       const span = document.createElement("span")
+       span.textContent = task.text;
+       if(task.complete){
+        span.classList.add("done")
+       }
+
+       const delbtn = document.createElement("button");
+       delbtn.textContent = "Delete"
+
+       delbtn.addEventListener('click', ()=>{
+        alltasks.splice(index, 1);
+        localStorage.setItem("alltasks", JSON.stringify(alltasks))
+        loadtask()
+       })
+       li.appendChild(checkbox)
+       li.appendChild(span)
+       li.appendChild(delbtn)
+       lists.appendChild(li)
+    })
+}
+    </script>
+</body>
+</html>

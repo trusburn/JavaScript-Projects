@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #e3e8ff;
+    font-family: Arial, sans-serif;
+    padding: 30px;
+}
+
+h2 {
+    text-align: center;
+    font-size: 2.2rem;
+    color: #222;
+    margin-bottom: 20px;
+}
+
+#username {
+    width: 80%;
+    max-width: 350px;
+    display: block;
+    margin: 0 auto;
+    padding: 12px 15px;
+    font-size: 16px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    background: #fff;
+}
+
+button {
+    display: block;
+    margin: 20px auto;
+    padding: 12px 25px;
+    font-size: 18px;
+    border-radius: 10px;
+    background: rgb(72, 184, 72);
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    background: rgb(6, 154, 6);
+}
+
+button:active {
+    transform: scale(0.96);
+}
+
+#img {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    display: block;
+    margin: 30px auto 10px auto;
+    object-fit: cover;
+    border: 4px solid #444;
+}
+
+.result {
+    margin-top: 20px;
+    text-align: center;
+    padding: 20px;
+    border-radius: 10px;
+    background: white;
+    width: 90%;
+    max-width: 450px;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+
+.result p,
+.result a {
+    margin: 10px 0;
+    font-size: 1.1rem;
+    color: #222;
+}
+
+.result a {
+    color: #1a0dab;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.result a:hover {
+    text-decoration: underline;
+}
+
+.showerror {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 1.4rem;
+    color: red;
+    font-weight: bold;
+}
+
+/* Loader styles */
+.loader {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 4px solid transparent;
+    border-top: 4px solid #3498db;
+    border-right: 4px solid #9b59b6;
+    border-bottom: 4px solid #e67e22;
+    animation: spin 1s linear infinite, glow 2s ease-in-out infinite;
+    margin: 20px auto;
+    display: none;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes glow {
+    0%, 100% { box-shadow: 0 0 8px #3498db, 0 0 15px #9b59b6, 0 0 25px #e67e22; }
+    50% { box-shadow: 0 0 15px #3498db, 0 0 25px #9b59b6, 0 0 35px #e67e22; }
+}
+
+
+        
+    </style>
+</head>
+<body>
+    <h2> Find your Github user!</h2>
+    <input type="text" id="username" placeholder="Enter username">
+  <br>  <button id="search">Search</button><br>
+  <img src="avatar_url" id="img" alt="img" style="width: 200px; margin-top: 50px;">
+
+    <div class="result">
+        <p class="name"></p>
+        <p class="bio"></p>
+    </div>
+
+    <div class="showerror">
+
+    </div>
+
+    <style>
+  .loader {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 4px solid transparent;
+    border-top: 4px solid #3498db;
+    border-right: 4px solid #9b59b6;
+    border-bottom: 4px solid #e67e22;
+    animation: spin 1s linear infinite, glow 2s ease-in-out infinite;
+    margin: 20px auto;
+    display: none;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 5px #3498db, 0 0 15px #9b59b6, 0 0 25px #e67e22; }
+    50% { box-shadow: 0 0 15px #3498db, 0 0 25px #9b59b6, 0 0 35px #e67e22; }
+  }
+</style>
+
+<div class="loader" id="loadershow"></div>
+
+
+    <script>
+        
+const search = document.getElementById("search");
+const username = document.getElementById("username");
+const result = document.querySelector(".result")
+const showerror = document.querySelector(".showerror");
+let githubusersdata = {}
+
+const namedisplay = document.querySelector(".name");
+const biodisplay = document.querySelector(".bio")
+
+search.addEventListener('click', async event =>{
+    event.preventDefault();
+    const usernamee = username.value;
+    if(usernamee){
+    showerror.textContent = "";
+    
+        document.getElementById("loadershow").style.display = 'block'
+namedisplay.textContent = "";
+biodisplay.textContent = "";
+result.querySelectorAll("p:not(.name):not(.bio)").forEach(p => p.remove());
+    
+    try{
+        
+        const [res, reposres] = await Promise.all([
+            fetch(`https://api.github.com/users/${usernamee}`),
+            fetch(`https://api.github.com/users/${usernamee}/repos`)
+        ])
+         githubusersdata = await res.json();
+         const repoData = await reposres.json()
+
+         if(!res.ok){
+                    showerror.textContent = "User not found"
+                    return;
+         }
+         
+
+        combines(githubusersdata, repoData);
+
+    }catch(error){
+        console.error(error);
+        showerror.textContent = "Something went wrong! Try again"
+    }finally{
+                document.getElementById("loadershow").style.display = 'none'
+    }
+}else{
+    errorme("Please Enter a valid Username")
+}
+})
+
+function combines(userdata, repoData){
+    
+
+     const { avatar_url, name, bio, public_repos, followers, following, html_url } = userdata;
+
+     const publdisplay = document.createElement("p");
+     const followersdisplay = document.createElement("p");
+     const followingdisplay = document.createElement("p");
+     const linkdisplay = document.createElement("p");
+
+     namedisplay.textContent = name || "No name available";
+     biodisplay.textContent = bio || "No Bio available";
+publdisplay.textContent = `Public Repos: ${public_repos}`;
+     followersdisplay.textContent = followers;
+     followingdisplay.textContent = following;
+     linkdisplay.innerHTML = `<a href="${html_url}" target="_blank">${html_url}</a>`;
+
+     result.appendChild(namedisplay);
+     result.appendChild(biodisplay);
+     result.appendChild(publdisplay);
+     result.appendChild(followersdisplay);
+     result.appendChild(followingdisplay);
+     result.appendChild(linkdisplay);
+
+     document.querySelector("img").src = avatar_url;
+
+     const repostitle = document.createElement("h3");
+     repostitle.textContent = "Recent Repositories";
+     result.appendChild(repostitle);
+
+
+     if(!Array.isArray(repoData) || repoData.length === 0){
+        const msg = document.createElement("p")
+        msg.textContent = "No Public repositories foubd"
+        result.appendChild(msg)
+        return;
+
+     }
+
+     repoData.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+
+     repoData.slice(0, 5).forEach(repo =>{
+        const repoel = document.createElement("a");
+        repoel.href = repo.html_url;
+        repoel.target = "_blank"
+        repoel.textContent = repo.name + "-" + (repo.description || "No description")
+        result.appendChild(repoel);
+        result.appendChild(document.createElement("br"));
+     })
+
+     
+
+}
+
+function errorme(message){
+    const errortext = document.createElement("p");
+    errortext.textContent = message;
+    showerror.appendChild(errortext);
+
+    result.textContent = "";
+
+}
+    </script>
+</body>
+</html>

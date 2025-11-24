@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background: #0d1117;
+    color: white;
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+}
+
+.enter p:first-child {
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #58a6ff;
+}
+
+.enter p:nth-child(2) {
+    font-size: 16px;
+    margin-bottom: 15px;
+    opacity: 0.8;
+}
+
+input {
+    width: 70%;
+    max-width: 300px;
+    padding: 10px;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    background: #161b22;
+    color: white;
+    outline: none;
+    font-size: 16px;
+}
+
+button {
+    margin-top: 10px;
+    padding: 10px 20px;
+    background: #238636;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #2ea043;
+}
+
+#result, #showmessage {
+    width: 90%;
+    max-width: 450px;
+    margin: 20px auto;
+    background: #161b22;
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid #30363d;
+    text-align: left;
+}
+
+#result p, #showmessage p {
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+#showmessage p {
+    color: #ff6b6b;
+    font-weight: bold;
+}
+
+    </style>
+</head>
+<body>
+    <div class="enter" style="text-align: center;">
+        <p>Dictionary</p>
+        <p>Search any word</p>
+        <input type="text" placeholder="Word" id="word">
+        <button onclick="search()">Search</button>
+    </div>
+
+    <div id="result" style="text-align: center;"></div>
+
+    <div id="showmessage" style="text-align: center;"></div>
+
+    <script>const result = document.getElementById("result");
+const showmessage = document.getElementById("showmessage");
+
+async function search() {
+    const word = document.getElementById("word").value.trim();
+
+    if (!word) {
+        result.textContent = "Please enter a word";
+        showmessage.textContent = "";
+        return;
+    }
+
+    try {
+        const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+
+        if (!response.ok) {
+            throw new Error(`Could not find the word "${word}"`);
+        }
+
+        const data = await response.json();
+        const entry = data[0]; // first dictionary entry
+
+        const phonetic = entry?.phonetic || "No phonetics found";
+
+        // Build meanings dynamically
+        let meaningsHTML = "";
+        entry.meanings.forEach((meaning) => {
+            meaningsHTML += `<p><em>${meaning.partOfSpeech}</em></p>`;
+            meaning.definitions.forEach((def, index) => {
+                meaningsHTML += `<p>${index + 1}. ${def.definition}</p>`;
+            });
+        });
+
+        result.innerHTML = `
+            <p><strong>Word:</strong> ${entry.word}</p>
+            <p><strong>Phonetic:</strong> ${phonetic}</p>
+            <p><strong>Meanings:</strong></p>
+            ${meaningsHTML}
+        `;
+
+        showmessage.textContent = ""; // clear old errors
+
+    } catch (error) {
+        errormessage(error.message);
+    }
+}
+
+function errormessage(message) {
+    showmessage.textContent = ""; // clear old errors first
+    const newerror = document.createElement("p");
+    newerror.textContent = message;
+    showmessage.appendChild(newerror);
+}
+</script>
+</body>
+</html>
